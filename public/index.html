@@ -161,6 +161,51 @@ async function loadMe(){
   catch(_){session=null;localStorage.removeItem("partiu_session");return false}
 }
 
+async function forgotPassword(){
+  const email = prompt("Digite o e-mail cadastrado na sua conta PARTIU:");
+  if(!email) return;
+
+  try{
+    const result = await api("/api/forgot-password",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({email:email.trim()})
+    });
+    alert(result.message);
+  }catch(e){
+    alert(e.message);
+  }
+}
+
+async function resetPassword(){
+  const params = new URLSearchParams(location.search);
+  const token = params.get("reset");
+  if(!token) return false;
+
+  const password = prompt("Digite sua nova senha (mínimo 8 caracteres):");
+  if(!password) return true;
+
+  const confirmPassword = prompt("Digite novamente sua nova senha:");
+  if(password !== confirmPassword){
+    alert("As senhas não são iguais.");
+    return true;
+  }
+
+  try{
+    const result = await api("/api/reset-password",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({token,password})
+    });
+    alert(result.message);
+    history.replaceState(null,"",location.pathname);
+    showEntry("login");
+  }catch(e){
+    alert(e.message);
+  }
+  return true;
+}
+
 function showEntry(tab="login",msg=""){
   entryTab=tab;
   app.innerHTML=`<section class="login-screen"><div class="login-box">
@@ -181,8 +226,12 @@ function renderAuthForm(){
   if(entryTab==="login"){
     f.innerHTML=`<label>E-mail ou usuário</label><input id="loginUser" autocomplete="username" placeholder="seu@email.com">
       <label>Senha</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Digite sua senha">
-      <button class="cta" style="width:100%;margin-top:16px" id="loginButton">Entrar</button><p id="authError" class="danger"></p>
+      <button class="cta" style="width:100%;margin-top:16px" id="loginButton">Entrar</button>
+      <button type="button" class="btn" style="width:100%;margin-top:10px" onclick="forgotPassword()">Esqueci minha senha</button><p id="authError" class="danger"></p>
       <p class="muted" style="font-size:13px">Organizadores e administradores também entram por aqui, com o acesso cadastrado.</p>`;
+    const savedUser=localStorage.getItem("partiu_login_user")||"";
+    document.getElementById("loginUser").value=savedUser;
+    document.getElementById("loginUser").addEventListener("input",e=>localStorage.setItem("partiu_login_user",e.target.value));
     document.getElementById("loginButton").onclick=doLogin;
     document.getElementById("loginPassword").addEventListener("keydown",e=>{if(e.key==="Enter")doLogin()});
   }else{
@@ -706,7 +755,7 @@ async function restoreSession(){
   const eventId=new URLSearchParams(location.search).get("evento");
   if(eventId){home();eventDetails(eventId)}else if(!session&&!guestMode())showEntry();else home();
 }
-restoreSession();
+if(new URLSearchParams(location.search).has("reset")){resetPassword()}else{restoreSession()}
 </script>
 </body>
 </html>
