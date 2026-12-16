@@ -442,7 +442,7 @@ async function eventDetails(id){
     <h2 class="ev-title">${esc(e.name)}</h2>
     <div class="ev-meta"><div><small>Data</small><b>${dateLong}</b></div>${e.location?`<div><small>Local</small><b>${esc(e.location)}</b></div>`:""}</div>
     ${e.description?`<p class="muted ev-desc">${esc(e.description)}</p>`:""}
-    ${e.instagramUrl?`<p><a class="btn" href="${esc(e.instagramUrl)}" target="_blank" rel="noopener">Instagram do evento</a></p>`:""}
+    ${e.instagramUrl?`<p><a class="btn" href="${esc(e.instagramUrl)}" target="_blank" rel="noopener" aria-label="Instagram do evento" title="Instagram do evento" style="width:42px;height:42px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:10px;background:linear-gradient(45deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5)"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="white" stroke="none"/></svg></a></p>`:""}
     <h3>Escolha seus ingressos</h3>
     ${i.past?`<div class="panel">Este evento já aconteceu.</div>`:""}${rows}
     <div class="buybar"><div><small>Total</small><b id="evTotal">${money(0)}</b></div><button class="cta" id="goCheckout" disabled>Escolha um ingresso</button></div>`);
@@ -570,7 +570,7 @@ async function adminDashboard(){
 async function adminEvents(){
   const events=await api("/api/admin/events");
   adminShell("Eventos",`<button class="cta" onclick="adminCreateEvent()">➕ Criar evento/anúncio</button>
-  <div class="grid" style="margin-top:15px">${events.map(e=>`<div class="card">${e.image?`<img src="${esc(e.image)}" alt="" onerror="imgFail(this)">`:`<div class="event-placeholder">PARTIU</div>`}<h3>${esc(e.name)}</h3>${e.image&&e.imageOk===false?`<p class="danger">A foto sumiu do servidor. Edite o evento e envie a foto de novo.</p>`:""}<p class="muted">${esc(e.date)} • ${esc(e.location)}</p><p>${e.tickets.map(t=>`${esc(t.name)}: ${money(t.price)} / estoque ${t.stock-t.sold}`).join("<br>")}</p><button class="btn" onclick="editEvent('${e.id}')">Editar</button> <button class="btn" onclick="showEventQR('${e.id}')">QR Code</button></div>`).join("")}</div>`);
+  <div class="grid" style="margin-top:15px">${events.map(e=>`<div class="card">${e.image?`<img src="${esc(e.image)}" alt="" onerror="imgFail(this)">`:`<div class="event-placeholder">PARTIU</div>`}<h3>${esc(e.name)}</h3>${e.image&&e.imageOk===false?`<p class="danger">A foto sumiu do servidor. Edite o evento e envie a foto de novo.</p>`:""}<p class="muted">${esc(e.date)} • ${esc(e.location)}</p><p>${e.tickets.map(t=>`${esc(t.name)}: ${money(t.price)} / estoque ${t.stock-t.sold}`).join("<br>")}</p><button class="btn" onclick="editEvent('${e.id}')">Editar</button> <button class="btn" onclick="showEventQR('${e.id}')">QR Code</button> <button class="btn" onclick="deleteEvent('${e.id}')">Excluir</button></div>`).join("")}</div>`);
 }
 
 async function adminOrganizers(){
@@ -660,6 +660,15 @@ async function confirmPayment(id){
 }
 
 function adminCreateEvent(){showEventForm()}
+async function deleteEvent(id){
+  if(!confirm("Deseja retirar este evento da página pública? Os pedidos e pagamentos serão preservados."))return;
+  try{
+    const result=await api("/api/admin/events/"+id,{method:"DELETE"});
+    alert(result.message);
+    adminEvents();
+  }catch(e){alert(e.message)}
+}
+
 async function editEvent(id){showEventForm(await api("/api/events/"+id))}
 
 function ticketRow(t={}){

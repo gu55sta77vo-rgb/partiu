@@ -385,6 +385,14 @@ app.get("/api/admin/events/:id/qr", requireRole("admin"), async (req, res) => {
   catch (_) { res.status(500).json({ error: "Não foi possível gerar o QR Code." }); }
 });
 
+app.delete("/api/admin/events/:id", requireRole("admin"), (req,res) => {
+  const event=db.events.find(e=>e.id===req.params.id);
+  if(!event)return res.status(404).json({error:"Evento não encontrado."});
+  event.active=false;
+  saveDB();
+  res.json({ok:true,message:"Evento removido da página pública."});
+});
+
 app.post("/api/events", requireRole("admin"), upload.single("image"), (req, res) => {
   let tickets = [];
   try { tickets = JSON.parse(req.body.ticketsJson || "[]"); } catch (_) {}
