@@ -1,0 +1,712 @@
+
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<link rel="icon" type="image/png" href="/img/favicon.png">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PARTIU — Ingressos</title>
+<style>
+:root{--bg:#030712;--panel:#07111f;--panel2:#0a1628;--line:#17335d;--line2:#27538f;--text:#f7f9ff;--muted:#93a5c2;--blue:#1487ff;--cyan:#27b5ff;--violet:#7c2cff;--pink:#f20cff;--green:#20df88;--shadow:0 18px 55px rgba(0,0,0,.42)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(circle at 10% 0%,#0a1e3a 0,#030712 34%),radial-gradient(circle at 90% 10%,#18063a 0,#030712 30%);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif;min-height:100vh}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 0 46%,rgba(25,126,255,.04) 47%,transparent 48% 68%,rgba(244,0,255,.035) 69%,transparent 70%);z-index:-1}
+button,input,textarea,select{font:inherit}.btn,.cta,input,textarea,select{border-radius:10px}.btn{background:linear-gradient(180deg,#0d1b31,#091426);color:#fff;border:1px solid #294a79;padding:10px 15px;cursor:pointer;transition:.18s}.btn:hover{border-color:#4d83c7;transform:translateY(-1px)}.cta{background:linear-gradient(100deg,#087fff,#6328ff);border:0;color:#fff;padding:12px 18px;font-weight:800;cursor:pointer;box-shadow:0 8px 28px rgba(31,102,255,.25);transition:.18s}.cta:hover{filter:brightness(1.12);transform:translateY(-1px)}
+header{height:82px;display:flex;align-items:center;gap:24px;padding:0 4%;border-bottom:1px solid #18355f;background:rgba(3,7,18,.88);backdrop-filter:blur(16px);position:sticky;top:0;z-index:30;box-shadow:0 8px 30px rgba(0,0,0,.25)}
+.logo-wrap{display:flex;align-items:center;gap:12px;min-width:190px}.logo{font-size:31px;letter-spacing:-1.5px;font-weight:950;font-style:italic}.logo:before{content:"♛";font-size:18px;position:absolute;margin:-20px 0 0 82px;color:#168bff}.logo b{color:#fff}.brand-sub{font-size:10px;color:#8ea3c3;margin-top:2px;letter-spacing:.6px}.nav{display:flex;align-items:center;gap:4px}.nav button{background:none;border:0;color:#d9e4f7;padding:12px 14px;cursor:pointer;border-radius:9px}.nav button:hover{background:#0b1b31;color:#fff}.nav-icon{color:#158aff;font-size:17px;margin-right:5px}.header-note{font-size:13px;font-style:italic;color:#d8e0f0;text-align:right;line-height:1.05}.header-note b{display:block;font-size:18px;color:#fff}
+.wrap{max-width:1280px;margin:0 auto;padding:26px 20px}.hero{position:relative;display:grid;grid-template-columns:1.05fr .95fr;gap:22px;min-height:330px;padding:42px;border:1px solid #1c477e;border-radius:22px;overflow:hidden;background:linear-gradient(110deg,#071529 0%,#081a31 52%,#100927 100%);box-shadow:var(--shadow)}.hero:after{content:"";position:absolute;right:-90px;top:-80px;width:430px;height:430px;border-radius:50%;background:radial-gradient(circle,#157dff66 0,transparent 65%);pointer-events:none}.hero h1{font-size:48px;line-height:.98;margin:12px 0 12px;letter-spacing:-1.4px}.hero p{max-width:560px}.hero-art{position:relative;min-height:245px;border-radius:18px;overflow:hidden;background:linear-gradient(145deg,#07172c,#081b38 50%,#2a0b5b);border:1px solid #27558f;display:flex;align-items:center;justify-content:center}.hero-art:before,.hero-art:after{content:"";position:absolute;width:80px;height:250px;background:linear-gradient(180deg,#168cff00,#168cff99,#168cff00);transform:rotate(30deg);filter:blur(7px)}.hero-art:before{left:20%;top:-20px}.hero-art:after{right:15%;bottom:-35px;background:linear-gradient(180deg,#ff00ea00,#ff00ea88,#ff00ea00)}.hero-logo{font-size:66px;font-weight:950;font-style:italic;text-shadow:0 0 35px #168bff99;z-index:1}
+.section-title{display:flex;align-items:end;gap:12px;margin:30px 0 14px}.section-title h2{margin:0;font-size:21px}.section-title .muted{font-size:12px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.card,.panel{background:linear-gradient(180deg,rgba(9,20,37,.98),rgba(5,13,25,.98));border:1px solid #17385f;border-radius:16px;padding:16px;box-shadow:0 10px 35px rgba(0,0,0,.18)}.card{overflow:hidden}.card:hover{border-color:#2e6cb1;box-shadow:0 14px 40px rgba(10,108,255,.12)}.card img,.event-placeholder{width:100%;height:170px;object-fit:cover;border-radius:11px;background:linear-gradient(135deg,#0c2b55,#541c85,#0a1730)}.event-placeholder{display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;font-style:italic;color:#dfeaff}.card h3{margin:10px 0 6px}.muted{color:var(--muted)}.price{font-size:20px;font-weight:900}.tag{display:inline-flex;align-items:center;padding:5px 9px;border-radius:999px;background:#062c21;border:1px solid #145f45;color:#48f2a2;font-size:11px;font-weight:800}.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.sp{flex:1}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.four{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+label{display:block;color:#a9b8cf;font-size:13px;margin:10px 0 5px}input,textarea,select{width:100%;padding:11px 12px;background:#040b16;border:1px solid #284a78;color:#fff;outline:none}input:focus,textarea:focus,select:focus{border-color:#168bff;box-shadow:0 0 0 3px #168bff18}textarea{min-height:92px}.stat{font-size:28px;font-weight:900}.stat small{display:block;font-size:11px;color:#8ea2bf;font-weight:600;margin-top:5px}.stat-card{position:relative;overflow:hidden}.stat-card:after{content:"";position:absolute;width:90px;height:90px;border-radius:50%;right:-30px;top:-30px;background:#168bff18}.stat-icon{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:#0d2a52;color:#4ba4ff;font-size:20px;margin-bottom:10px}
+.admin{display:grid;grid-template-columns:220px 1fr;gap:18px}.side{padding:12px;height:max-content;position:sticky;top:100px}.side button{display:block;width:100%;margin:6px 0;text-align:left}.side button:first-child{border-color:#1669bd;background:#0c2a50}.table{overflow:auto}table{width:100%;border-collapse:collapse;min-width:680px}th,td{padding:12px;border-bottom:1px solid #193250;text-align:left;font-size:13px}th{color:#9eb2cf;font-weight:700}td{color:#e5ebf5}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.78);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:18px;z-index:60}.box{width:100%;max-width:720px;max-height:92vh;overflow:auto;background:linear-gradient(180deg,#0a1729,#050c17);border:1px solid #315a92;border-radius:18px;padding:22px;box-shadow:0 25px 90px rgba(0,0,0,.7)}.qr{max-width:290px;background:#fff;padding:10px;border-radius:12px}.copy{word-break:break-all;padding:11px;background:#030812;border:1px dashed #355784;font-size:12px}.hidden{display:none}.ok{color:#49f39a}.danger{color:#ff7089}
+.login-screen{min-height:calc(100vh - 82px);display:flex;align-items:center;justify-content:center;padding:30px;background:radial-gradient(circle at 50% 50%,#09214b44,transparent 55%)}.login-box{width:100%;max-width:480px;background:linear-gradient(180deg,#09182d,#050d1a);border:1px solid #315b95;border-radius:22px;padding:30px;box-shadow:0 25px 90px #0009}.login-brand{text-align:center;margin-bottom:20px}.login-brand .logo{font-size:42px}.login-brand p{margin:2px 0;color:#8da2c0;font-size:11px;letter-spacing:1px}.quick-access{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}.quick-access button{padding:13px;border-radius:11px;background:#08162a;color:#fff;border:1px solid #284a78;cursor:pointer}.quick-access button:hover{border-color:#168bff}.quick-access span{display:block;font-size:11px;color:#8fa2be;margin-top:3px}
+.mobile-bar{display:none}.empty{padding:28px;text-align:center;border:1px dashed #27466e;border-radius:14px;color:#8ea2bf}.dashboard-title{font-size:30px;margin:0}.subline{font-size:12px;color:#8fa2bd}.event-meta{font-size:12px;line-height:1.7;color:#a9bad2}.action-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+@media(max-width:980px){.header-note{display:none}.hero{grid-template-columns:1fr}.grid{grid-template-columns:repeat(2,1fr)}.four{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:800px){header{height:68px;padding:0 15px}.logo-wrap{min-width:0}.logo{font-size:25px}.brand-sub,.nav{display:none}.mobile-bar{display:flex}.wrap{padding:18px 12px}.hero{padding:24px;min-height:0}.hero h1{font-size:35px}.hero-art{min-height:170px}.hero-logo{font-size:45px}.grid,.admin,.two,.three,.four{grid-template-columns:1fr}.side{position:static}.login-screen{min-height:calc(100vh - 68px);padding:16px}.login-box{padding:22px}.quick-access{grid-template-columns:1fr}.card img,.event-placeholder{height:150px}.table{margin:0 -4px}}
+/* ===== PARTIU visual v5 ===== */
+:focus-visible{outline:2px solid #4da3ff;outline-offset:2px}
+#events,#steps{scroll-margin-top:96px}
+.hero{padding:44px;gap:36px;align-items:center;min-height:0}
+.hero h1{font-size:clamp(34px,4.8vw,56px);line-height:1.02;letter-spacing:-1.6px;margin:0 0 14px;font-style:italic;font-weight:900}
+.hero-copy p{font-size:17px;line-height:1.5;margin:0 0 24px;max-width:28em}
+.search input{max-width:470px;padding:15px 16px 15px 46px;font-size:16px;border-radius:14px;border-color:#2a5388;background:#030a16 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237f9cc7' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 15px 50%/19px}
+.hero-ticket{display:flex;justify-content:center;position:relative;z-index:1}
+.hero-ticket .ticket-wrap{width:100%;max-width:400px}
+.list-head{display:flex;align-items:baseline;gap:12px;margin:34px 0 12px}
+.list-head h2{margin:0;font-size:24px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 20px}
+.chip{background:#08162a;color:#c9d8ef;border:1px solid #284a78;border-radius:999px;padding:8px 16px;cursor:pointer;font-weight:600}
+.chip:hover{border-color:#4d83c7}
+.chip[aria-pressed="true"]{background:linear-gradient(100deg,#087fff,#6328ff);border-color:transparent;color:#fff}
+.ticket-wrap{display:flex;filter:drop-shadow(0 14px 20px rgba(0,0,0,.38));transition:transform .18s}
+.ticket-wrap:hover{transform:translateY(-3px)}
+.ticket-wrap.past{opacity:.6}
+.ticket{--stub:88px;flex:1;display:flex;flex-direction:column;position:relative;cursor:pointer;border-radius:18px;background:linear-gradient(180deg,#0c1a31,#07101f);box-shadow:inset 0 0 0 1px #1d3d6a;
+-webkit-mask:radial-gradient(circle 12px at 0 calc(100% - var(--stub)),#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 12px at 100% calc(100% - var(--stub)),#0000 97%,#000) right/51% 100% no-repeat;
+mask:radial-gradient(circle 12px at 0 calc(100% - var(--stub)),#0000 97%,#000) left/51% 100% no-repeat,radial-gradient(circle 12px at 100% calc(100% - var(--stub)),#0000 97%,#000) right/51% 100% no-repeat;overflow:hidden}
+.ticket-media{position:relative;aspect-ratio:16/10;background:#0a1730}
+.big .ticket-media{aspect-ratio:4/3}
+.ticket-media img,.ph{width:100%;height:100%;object-fit:cover;display:block}
+.ph{display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:900;font-style:italic;color:#ffffff40;background:linear-gradient(135deg,#0c2b55,#541c85 70%,#0a1730)}
+.date-badge{position:absolute;left:12px;top:12px;min-width:50px;padding:7px 10px;text-align:center;line-height:1;background:#030712e6;border:1px solid #2b5288;border-radius:12px}
+.date-badge b{display:block;font-size:24px;font-weight:900}
+.date-badge span{font-size:12px;color:#9fc4ff;font-weight:700}
+.flag{position:absolute;right:12px;top:12px;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:800;background:#030712e6;border:1px solid #2b5288;color:#9fc4ff}
+.flag.low{color:#ff9df8;border-color:#7b1b8a;background:#2a0a33e6}
+.flag.out,.flag.off{color:#ff8da1;border-color:#7a2b3b;background:#2a0a14e6}
+.ticket-body{flex:1;padding:14px 16px 16px}
+.ticket-body h3{margin:0 0 8px;font-size:19px;line-height:1.2}
+.when{font-weight:700;font-size:14px;text-transform:capitalize}
+.where{font-size:14px;color:var(--muted);margin-top:2px}
+.desc{margin:10px 0 0;font-size:13px;line-height:1.45;color:#9fb1cb;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ticket-stub{box-sizing:border-box;height:var(--stub);border-top:2px dashed #2a4d7e;padding:0 16px;display:flex;align-items:center;gap:12px}
+.ticket-stub small{display:block;font-size:11px;color:var(--muted)}
+.ticket-stub b{font-size:22px;font-weight:900}
+.cta.sm{padding:10px 14px;font-size:14px;white-space:nowrap}
+.cta:disabled{opacity:.45;cursor:not-allowed;filter:none;transform:none;box-shadow:none}
+.sk-card{height:380px;border-radius:18px;background:linear-gradient(90deg,#0a1628 25%,#0f2140 50%,#0a1628 75%);background-size:200% 100%;animation:sk 1.4s infinite}
+@keyframes sk{to{background-position:-200% 0}}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);margin:46px 0 10px;border:1px solid #17385f;border-radius:18px;overflow:hidden;background:#07111f}
+.step{padding:22px 24px;border-right:1px solid #17385f}.step:last-child{border-right:0}
+.step b{display:block;font-size:17px;margin:12px 0 6px}.step p{margin:0;color:var(--muted);line-height:1.5;font-size:14px}
+.step-n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#087fff,#6328ff);font-weight:900;font-size:14px}
+.foot{text-align:center;color:#6f86a8;font-size:12px;padding:28px 0 36px}
+.ev-hero{position:relative;margin:-22px -22px 16px;height:230px;overflow:hidden;border-radius:18px 18px 0 0;background:#0a1730}
+.ev-hero:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,#0a1729)}
+.ev-hero .x{position:absolute;right:12px;top:12px;z-index:2;width:38px;height:38px;border-radius:50%;border:1px solid #2b5288;background:#030712d9;color:#fff;font-size:16px;cursor:pointer}
+.ev-title{margin:0 0 12px;font-size:28px;line-height:1.1;font-style:italic}
+.ev-meta{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.ev-meta small{display:block;color:var(--muted);font-size:12px;margin-bottom:2px}
+.ev-meta b{font-size:15px}
+.ev-desc{line-height:1.55;white-space:pre-line}
+.tk{display:flex;align-items:center;gap:12px;padding:14px 16px;margin:10px 0;border:1px solid #1d3d6a;border-radius:14px;background:#07111f}
+.tk.off{opacity:.55}
+.tk-info{flex:1;min-width:0}.tk-info b{font-size:16px}
+.tk-price{font-size:19px;font-weight:900;margin:2px 0}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper button{width:38px;height:38px;border-radius:10px;border:1px solid #2d5287;background:#0b1b31;color:#fff;font-size:20px;cursor:pointer}
+.stepper button:disabled{opacity:.35;cursor:not-allowed}
+.stepper input{width:44px;text-align:center;padding:8px 0;font-weight:800;-moz-appearance:textfield}
+.stepper input::-webkit-inner-spin-button{display:none}
+.buybar{position:sticky;bottom:0;display:flex;align-items:center;gap:14px;margin:16px -22px -22px;padding:14px 22px;background:#0a1729f2;border-top:1px solid #1d3d6a;backdrop-filter:blur(8px)}
+.buybar small{display:block;color:var(--muted);font-size:12px}.buybar b{font-size:22px}
+.buybar .cta{flex:1;max-width:300px;margin-left:auto}
+@media(max-width:980px){.hero{grid-template-columns:1fr}.hero-ticket{justify-content:flex-start}}
+@media(max-width:800px){.hero{padding:24px}.steps{grid-template-columns:1fr}.step{border-right:0;border-bottom:1px solid #17385f}.step:last-child{border-bottom:0}.ev-hero{height:190px}.ev-meta{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.auth-tabs{display:flex;gap:8px;margin:0 0 6px}.login-box{max-width:520px}
+.logo-wrap img{height:56px;width:auto;display:block}
+.login-logo{display:block;width:min(100%,340px);height:auto;margin:0 auto 6px}
+#splash{position:fixed;inset:0;z-index:200;background:#050a18;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px;transition:opacity .5s}
+#splash img{width:min(78vw,420px);height:auto}
+#splash .bar{width:min(60vw,260px);height:4px;border-radius:4px;background:#12294a;overflow:hidden}
+#splash .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#d62cff,#14d8ff);animation:splashfill 5s linear forwards}
+@keyframes splashfill{to{width:100%}}
+@media(max-width:800px){.logo-wrap img{height:46px}.login-logo{width:min(100%,280px)}}
+@media(prefers-reduced-motion:reduce){#splash .bar i{width:100%}}
+</style>
+</head>
+<body>
+<div id="splash"><img src="/img/logo-partiu.png" alt="PARTIU"><div class="bar"><i></i></div></div>
+<header>
+  <div class="logo-wrap" onclick="home()" style="cursor:pointer"><img src="/img/logo-partiu-sm.png" alt="PARTIU" width="62" height="55"><div class="brand-sub">Criado pela GT Sistema</div></div>
+  <nav class="nav">
+    <button onclick="home()"><span class="nav-icon">⌂</span>Eventos</button>
+    <button onclick="goSteps()"><span class="nav-icon">▦</span>Como funciona</button>
+  </nav>
+  <div class="sp"></div>
+  <div class="header-note">Mais que ingressos, experiência!</div>
+  <button class="btn" id="headerLogin">Entrar</button>
+</header>
+<main id="app"></main>
+
+<div id="modal" class="modal hidden"><div class="box" id="box"></div></div>
+
+<script>
+(function(){const s=document.getElementById("splash");if(!s)return;if(sessionStorage.getItem("partiu_splash")){s.remove();return}sessionStorage.setItem("partiu_splash","1");setTimeout(()=>{s.style.opacity="0";setTimeout(()=>s.remove(),500)},5000)})();
+"use strict";
+
+const app=document.getElementById("app");
+const modal=document.getElementById("modal");
+const box=document.getElementById("box");
+const headerLogin=document.getElementById("headerLogin");
+let session=null;
+try{session=JSON.parse(localStorage.getItem("partiu_session")||"null")}catch{session=null}
+
+const money=v=>Number(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const esc=v=>String(v??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#039;"}[m]));
+const authHeaders=()=>({});
+
+async function api(url,options={}){
+  const opts={...options,headers:{...(options.headers||{}),...authHeaders()}};
+  let response;
+  try{response=await fetch(url,opts)}catch(e){throw new Error("Servidor não conectado. Execute o PARTIU com 'npm start' e abra pelo endereço do servidor.")}
+  let data={};try{data=await response.json()}catch{}
+  if(!response.ok)throw new Error(data.error||`Erro HTTP ${response.status}`);
+  return data;
+}
+
+function openModal(html){box.innerHTML=html;modal.classList.remove("hidden")}
+function closeModal(){if(pollTimer){clearInterval(pollTimer);pollTimer=null}modal.classList.add("hidden")}
+modal.addEventListener("click",e=>{if(e.target===modal)closeModal()});
+
+headerLogin.onclick=()=>session?dashboard():showEntry();
+
+let entryTab="login",pendingEvent=null,scanStream=null;
+const guestMode=()=>sessionStorage.getItem("partiu_guest")==="1";
+const maskPhone=v=>{v=v.replace(/\D/g,"").slice(0,11);return v.length>10?v.replace(/(\d{2})(\d{5})(\d{0,4})/,"($1) $2-$3"):v.length>6?v.replace(/(\d{2})(\d{4})(\d{0,4})/,"($1) $2-$3"):v.length>2?v.replace(/(\d{2})(\d*)/,"($1) $2"):v};
+const maskCpf=v=>v.replace(/\D/g,"").slice(0,11).replace(/(\d{3})(\d)/,"$1.$2").replace(/(\d{3})(\d)/,"$1.$2").replace(/(\d{3})(\d{1,2})$/,"$1-$2");
+function refreshHeader(){headerLogin.textContent=!session?"Entrar":session.role==="customer"?"Minha conta":"Painel"}
+async function loadMe(){
+  try{session=await api("/api/me");localStorage.setItem("partiu_session",JSON.stringify(session));return true}
+  catch(_){session=null;localStorage.removeItem("partiu_session");return false}
+}
+
+function showEntry(tab="login",msg=""){
+  entryTab=tab;
+  app.innerHTML=`<section class="login-screen"><div class="login-box">
+    <div class="login-brand"><img class="login-logo" src="/img/logo-partiu.png" alt="PARTIU, desenvolvedora GT Sistema"><p>Entre para comprar e acessar seus ingressos</p></div>
+    <div class="auth-tabs"><button class="chip" id="tabLogin">Entrar</button><button class="chip" id="tabRegister">Criar conta</button></div>
+    ${msg?`<div class="panel" style="margin:12px 0 0">${esc(msg)}</div>`:""}
+    <div id="authForm"></div>
+    <button class="btn" style="width:100%;margin-top:14px" onclick="continueAsGuest()">Ver eventos sem entrar</button>
+  </div></section>`;
+  document.getElementById("tabLogin").onclick=()=>{entryTab="login";renderAuthForm()};
+  document.getElementById("tabRegister").onclick=()=>{entryTab="register";renderAuthForm()};
+  renderAuthForm();
+}
+function renderAuthForm(){
+  document.getElementById("tabLogin").setAttribute("aria-pressed",String(entryTab==="login"));
+  document.getElementById("tabRegister").setAttribute("aria-pressed",String(entryTab==="register"));
+  const f=document.getElementById("authForm");
+  if(entryTab==="login"){
+    f.innerHTML=`<label>E-mail ou usuário</label><input id="loginUser" autocomplete="username" placeholder="seu@email.com">
+      <label>Senha</label><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Digite sua senha">
+      <button class="cta" style="width:100%;margin-top:16px" id="loginButton">Entrar</button><p id="authError" class="danger"></p>
+      <p class="muted" style="font-size:13px">Organizadores e administradores também entram por aqui, com o acesso cadastrado.</p>`;
+    document.getElementById("loginButton").onclick=doLogin;
+    document.getElementById("loginPassword").addEventListener("keydown",e=>{if(e.key==="Enter")doLogin()});
+  }else{
+    f.innerHTML=`<label>Nome completo</label><input id="regName" autocomplete="name">
+      <label>E-mail</label><input id="regEmail" type="email" autocomplete="email">
+      <div class="two"><div><label>Telefone com DDD</label><input id="regPhone" inputmode="tel" autocomplete="tel" placeholder="(91) 99999-9999"></div><div><label>CPF (opcional)</label><input id="regCpf" inputmode="numeric" placeholder="000.000.000-00"></div></div>
+      <div class="two"><div><label>Senha</label><input id="regPass" type="password" autocomplete="new-password" placeholder="Mínimo 6 caracteres"></div><div><label>Repetir senha</label><input id="regPass2" type="password" autocomplete="new-password"></div></div>
+      <button class="cta" style="width:100%;margin-top:16px" id="regButton">Criar conta</button><p id="authError" class="danger"></p>`;
+    regPhone.oninput=()=>regPhone.value=maskPhone(regPhone.value);
+    regCpf.oninput=()=>regCpf.value=maskCpf(regCpf.value);
+    document.getElementById("regButton").onclick=doRegister;
+  }
+}
+function continueAsGuest(){sessionStorage.setItem("partiu_guest","1");home()}
+async function afterAuth(){
+  const authenticated=await loadMe();refreshHeader();
+  if(!authenticated){showEntry("login","Não foi possível validar sua sessão. Tente entrar novamente.");return}
+  const back=pendingEvent;pendingEvent=null;
+  if(session&&session.role==="customer"){await home();if(back)eventDetails(back)}else dashboard();
+}
+async function doLogin(){
+  const user=loginUser.value.trim(),pass=loginPassword.value,error=document.getElementById("authError");
+  error.textContent="";
+  if(!user||!pass){error.textContent="Digite e-mail (ou usuário) e senha.";return}
+  try{await api("/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({username:user,password:pass})});afterAuth()}
+  catch(e){error.textContent=e.message}
+}
+async function doRegister(){
+  const error=document.getElementById("authError");error.textContent="";
+  if(regPass.value!==regPass2.value){error.textContent="As senhas não são iguais.";return}
+  try{await api("/api/register",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:regName.value,email:regEmail.value,phone:regPhone.value,cpf:regCpf.value,password:regPass.value})});afterAuth()}
+  catch(e){error.textContent=e.message}
+}
+async function logout(){
+  stopScan();
+  try{await fetch("/api/logout",{method:"POST"})}catch(_){}
+  session=null;localStorage.removeItem("partiu_session");sessionStorage.removeItem("partiu_guest");
+  refreshHeader();showEntry();
+}
+function dashboard(){
+  refreshHeader();
+  if(!session)return showEntry();
+  if(session.role==="admin")return adminDashboard();
+  if(session.role==="organizer")return organizerDashboard();
+  customerArea();
+}
+
+const STATUS={CONFIRMADO:["Confirmado","ok"],PENDENTE:["Aguardando pagamento",""],CANCELADO:["Cancelado","danger"],EXPIRADO:["PIX expirado","danger"],REEMBOLSADO:["Reembolsado","danger"]};
+async function customerArea(){
+  let orders=[];
+  try{orders=await api("/api/my/orders")}catch(e){return showEntry("login","Sua sessão expirou. Entre novamente.")}
+  window._myOrders=orders;
+  app.innerHTML=`<div class="wrap"><div class="row"><div><h1 class="dashboard-title">Meus ingressos</h1><div class="subline">${esc(session.name)}, ${esc(session.email)}</div></div><div class="sp"></div><button class="btn" onclick="home()">Ver eventos</button><button class="btn" onclick="logout()">Sair</button></div>
+  <div style="margin-top:18px">${orders.length?orders.map(orderCard).join(""):`<div class="empty"><b>Você ainda não comprou ingressos</b><p class="muted">Escolha um evento e pague com PIX. Seu ingresso aparece aqui.</p><button class="cta" onclick="home()">Ver eventos</button></div>`}</div></div>`;
+}
+function orderCard(o){
+  const [label,cls]=STATUS[o.status]||[o.status,""];
+  const btn=o.status==="CONFIRMADO"?`<button class="cta sm" onclick="showTicket('${o.id}')">Ver ingresso</button>`:o.status==="PENDENTE"?`<button class="cta sm" onclick="payAgain('${o.id}')">Pagar com PIX</button>`:"";
+  return `<div class="panel row" style="margin:10px 0;gap:14px;flex-wrap:wrap"><div class="sp"><b>${esc(o.eventName)}</b><div class="muted">${o.tickets.map(t=>`${esc(t.name)} × ${t.quantity}`).join("<br>")}</div><div class="muted">Pedido ${esc(o.id)}, ${new Date(o.createdAt).toLocaleDateString("pt-BR")}</div></div><div style="text-align:right"><b>${money(o.total)}</b><div class="${cls}">${label}</div></div>${btn}</div>`;
+}
+function payAgain(id){const o=(window._myOrders||[]).find(x=>x.id===id);if(o)showOrder(o)}
+
+function checkinPanel(){return `<div class="panel" style="margin-top:15px"><h2 style="margin-top:0">Validar entrada</h2>
+  <div class="row" style="gap:8px;flex-wrap:wrap"><input id="ckCode" placeholder="Código do ingresso (PARTIU-…)" style="flex:1;min-width:200px" autocomplete="off"><button class="cta" onclick="doCheckin()">Validar</button>${"BarcodeDetector" in window?`<button class="btn" onclick="startScan()">Ler QR com a câmera</button>`:""}</div>
+  <video id="ckVideo" playsinline muted style="display:none;width:100%;max-width:360px;margin-top:12px;border-radius:12px"></video><div id="ckResult" style="margin-top:12px"></div></div>`}
+async function doCheckin(code){
+  const inp=document.getElementById("ckCode"),out=document.getElementById("ckResult");
+  code=String(code||inp.value).trim();if(!code)return;
+  try{
+    const r=await api("/api/organizer/checkin",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code})});
+    out.innerHTML=`<div class="panel"><b class="ok">Entrada liberada</b><br>${esc(r.customer)}<br><span class="muted">${r.tickets.map(esc).join(", ")}, entrada ${r.used} de ${r.total}</span></div>`;inp.value="";
+  }catch(e){out.innerHTML=`<div class="panel"><b class="danger">Entrada negada</b><br>${esc(e.message)}</div>`}
+}
+async function startScan(){
+  const v=document.getElementById("ckVideo");
+  try{
+    scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});
+    v.srcObject=scanStream;v.style.display="block";await v.play();
+    const det=new BarcodeDetector({formats:["qr_code"]});let busy=false;
+    const loop=async()=>{
+      if(!scanStream)return;
+      if(!busy){try{const f=await det.detect(v);if(f.length){busy=true;await doCheckin(f[0].rawValue);setTimeout(()=>busy=false,2500)}}catch(_){}}
+      requestAnimationFrame(loop);
+    };loop();
+  }catch(_){document.getElementById("ckResult").innerHTML=`<div class="panel danger">Não foi possível abrir a câmera. Digite o código.</div>`}
+}
+function stopScan(){if(scanStream)scanStream.getTracks().forEach(t=>t.stop());scanStream=null}
+
+const MONTHS=["jan","fev","mar","abr","mai","jun","jul","ago","set","out","nov","dez"];
+const WEEKDAYS=["domingo","segunda","terça","quarta","quinta","sexta","sábado"];
+const cap=s=>s?s.charAt(0).toUpperCase()+s.slice(1):"";
+const norm=s=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+function parseDay(s){const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||"");return m?new Date(+m[1],+m[2]-1,+m[3]):null}
+function today0(){const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())}
+function eventInfo(e){
+  const d=parseDay(e.date),left=t=>Math.max(0,t.stock-t.sold);
+  const avail=e.tickets.reduce((s,t)=>s+left(t),0),total=e.tickets.reduce((s,t)=>s+t.stock,0);
+  const open=e.tickets.filter(t=>left(t)>0),pool=open.length?open:e.tickets;
+  return{d,past:!!d&&d<today0(),avail,soldOut:avail===0,
+    low:avail>0&&total>0&&(avail<=20||avail/total<=0.15),
+    min:pool.length?Math.min(...pool.map(t=>t.price)):0};
+}
+async function compressImage(file,max=1600,q=.82){
+  try{
+    const bmp=await createImageBitmap(file),k=Math.min(1,max/Math.max(bmp.width,bmp.height));
+    const c=document.createElement("canvas");c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
+    const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(bmp,0,0,c.width,c.height);
+    return (await new Promise(r=>c.toBlob(r,"image/jpeg",q)))||file;
+  }catch(_){return file}
+}
+function imgFail(i){const d=document.createElement("div");d.className="ph event-placeholder";d.textContent="PARTIU";i.replaceWith(d)}
+const mediaHtml=e=>e.image?`<img src="${esc(e.image)}" alt="" loading="lazy" onerror="imgFail(this)">`:`<div class="ph">PARTIU</div>`;
+
+let allEvents=[],period="all",query="";
+function sortEvents(list){
+  const rank=e=>{const i=eventInfo(e);return i.past?2:i.d?0:1};
+  return[...list].sort((a,b)=>rank(a)-rank(b)||((eventInfo(a).d||0)-(eventInfo(b).d||0)));
+}
+function visibleEvents(){
+  const q=norm(query.trim()),t0=today0(),week=new Date(t0);week.setDate(week.getDate()+7);
+  return sortEvents(allEvents).filter(e=>{
+    if(q&&!norm(`${e.name} ${e.location} ${e.description}`).includes(q))return false;
+    if(period==="all")return true;
+    const d=parseDay(e.date);if(!d||d<t0)return false;
+    if(period==="week")return d<=week;
+    return d.getMonth()===t0.getMonth()&&d.getFullYear()===t0.getFullYear();
+  });
+}
+function renderEvents(){
+  const grid=document.getElementById("eventGrid");if(!grid)return;
+  const list=visibleEvents();
+  document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",String(c.dataset.p===period)));
+  const count=document.getElementById("eventCount");
+  if(count)count.textContent=`${list.length} ${list.length===1?"evento":"eventos"}`;
+  grid.innerHTML=list.length?list.map(e=>eventCard(e)).join(""):
+    `<div class="empty" style="grid-column:1/-1"><b>Nenhum evento encontrado</b><p class="muted">Tente outro nome ou outro período.</p><button class="btn" onclick="clearFilters()">Limpar filtros</button></div>`;
+}
+function clearFilters(){query="";period="all";const s=document.getElementById("eventSearch");if(s)s.value="";renderEvents()}
+function goSteps(){
+  const go=()=>document.getElementById("steps")?.scrollIntoView({behavior:"smooth"});
+  if(document.getElementById("steps"))go();else home().then(go);
+}
+
+async function home(){
+  refreshHeader();
+  app.innerHTML=`<div class="wrap"><div class="grid">${'<div class="sk-card"></div>'.repeat(3)}</div></div>`;
+  let events=[];
+  try{events=await api("/api/events")}catch(e){
+    app.innerHTML=`<div class="wrap"><div class="panel"><h2>Servidor não conectado</h2><p class="danger">${esc(e.message)}</p><p class="muted">Não abra o arquivo HTML diretamente. Rode o servidor Node.js e acesse http://localhost:3000.</p></div></div>`;
+    return;
+  }
+  allEvents=events;period="all";query="";
+  const next=sortEvents(events).find(e=>{const i=eventInfo(e);return !i.past&&!i.soldOut});
+  const heroRight=next?`<div class="hero-ticket">${eventCard(next,true)}</div>`:`<div class="hero-art"><div class="hero-logo">PARTI<b>U</b></div></div>`;
+  app.innerHTML=`
+  <div class="wrap">
+    <section class="hero">
+      <div class="hero-copy">
+        <h1>Ingresso no PIX,<br>entrada com QR Code</h1>
+        <p class="muted">Escolha o evento, pague em poucos segundos e receba seu ingresso na tela.</p>
+        ${events.length?`<div class="search"><input id="eventSearch" type="search" placeholder="Buscar evento ou local" autocomplete="off" aria-label="Buscar evento ou local"></div>`:""}
+      </div>
+      ${heroRight}
+    </section>
+    <section id="events">
+      <div class="list-head"><h2>Eventos</h2><span class="muted" id="eventCount"></span></div>
+      ${events.length?`<div class="chips"><button class="chip" data-p="all">Todos</button><button class="chip" data-p="week">Esta semana</button><button class="chip" data-p="month">Este mês</button></div>`:""}
+      <div class="grid" id="eventGrid"></div>
+    </section>
+    <section class="steps" id="steps">
+      <div class="step"><span class="step-n">1</span><b>Escolha o evento</b><p>Veja data, local e os tipos de ingresso disponíveis.</p></div>
+      <div class="step"><span class="step-n">2</span><b>Pague com PIX</b><p>O pagamento é feito pelo Mercado Pago e confirmado automaticamente.</p></div>
+      <div class="step"><span class="step-n">3</span><b>Entre com o QR Code</b><p>O ingresso aparece na tela assim que o pagamento é confirmado.</p></div>
+    </section>
+    <footer class="foot">PARTIU, criado pela GT Sistema</footer>
+  </div>`;
+  if(events.length){
+    const si=document.getElementById("eventSearch");si.oninput=()=>{query=si.value;renderEvents()};
+    document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{period=c.dataset.p;renderEvents()});
+    renderEvents();
+  }else document.getElementById("eventGrid").innerHTML=`<div class="empty" style="grid-column:1/-1"><b>Ainda não há eventos publicados</b><p class="muted">Volte em breve para garantir seu ingresso.</p></div>`;
+}
+
+function eventCard(e,big=false){
+  const i=eventInfo(e);
+  const badge=i.d?`<div class="date-badge"><b>${i.d.getDate()}</b><span>${MONTHS[i.d.getMonth()]}</span></div>`:"";
+  const flag=i.past?`<span class="flag off">Encerrado</span>`:i.soldOut?`<span class="flag out">Esgotado</span>`:i.low?`<span class="flag low">Últimos ingressos</span>`:big?`<span class="flag">Próximo evento</span>`:"";
+  const when=[i.d?WEEKDAYS[i.d.getDay()]:"",e.time].filter(Boolean).join(", ");
+  const price=e.tickets.length&&i.min===0?"Grátis":money(i.min);
+  const label=i.past?"Encerrado":i.soldOut?"Esgotado":"Ver ingressos";
+  return `<div class="ticket-wrap${big?" big":""}${i.past?" past":""}"><article class="ticket" onclick="eventDetails('${e.id}')">
+    <div class="ticket-media">${mediaHtml(e)}${badge}${flag}</div>
+    <div class="ticket-body"><h3>${esc(e.name)}</h3>${when?`<div class="when">${esc(when)}</div>`:""}${e.location?`<div class="where">${esc(e.location)}</div>`:""}${big?"":`<p class="desc">${esc(e.description)}</p>`}</div>
+    <div class="ticket-stub"><div class="sp"><small>a partir de</small><b>${price}</b></div><button class="cta sm">${label}</button></div>
+  </article></div>`;
+}
+
+async function eventDetails(id){
+  let e;try{e=await api("/api/events/"+id)}catch(err){return alert(err.message)}
+  const i=eventInfo(e);
+  const dateLong=i.d?cap(i.d.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long",year:"numeric"}))+(e.time?`, ${esc(e.time)}`:""):esc(e.time||"A definir");
+  const rows=e.tickets.map(t=>{
+    const left=Math.max(0,t.stock-t.sold),can=left>0&&!i.past;
+    return `<div class="tk${can?"":" off"}"><div class="tk-info"><b>${esc(t.name)}</b><div class="tk-price">${t.price?money(t.price):"Grátis"}</div><div class="muted">${left?(left<=10?`Restam ${left}`:`${left} disponíveis`):"Esgotado"}</div></div>
+      <div class="stepper"><button type="button" aria-label="Menos" ${can?"":"disabled"}>−</button><input class="qty" data-ticket="${t.id}" type="number" min="0" max="${left}" value="0" readonly aria-label="Quantidade de ${esc(t.name)}"><button type="button" aria-label="Mais" ${can?"":"disabled"}>+</button></div></div>`;
+  }).join("");
+  openModal(`<div class="ev-hero">${mediaHtml(e)}<button class="x" type="button" onclick="closeModal()" aria-label="Fechar">✕</button></div>
+    <h2 class="ev-title">${esc(e.name)}</h2>
+    <div class="ev-meta"><div><small>Data</small><b>${dateLong}</b></div>${e.location?`<div><small>Local</small><b>${esc(e.location)}</b></div>`:""}</div>
+    ${e.description?`<p class="muted ev-desc">${esc(e.description)}</p>`:""}
+    ${e.instagramUrl?`<p><a class="btn" href="${esc(e.instagramUrl)}" target="_blank" rel="noopener">Instagram do evento</a></p>`:""}
+    <h3>Escolha seus ingressos</h3>
+    ${i.past?`<div class="panel">Este evento já aconteceu.</div>`:""}${rows}
+    <div class="buybar"><div><small>Total</small><b id="evTotal">${money(0)}</b></div><button class="cta" id="goCheckout" disabled>Escolha um ingresso</button></div>`);
+  const recalc=()=>{
+    let total=0,count=0;
+    box.querySelectorAll(".qty").forEach(inp=>{const t=e.tickets.find(x=>x.id===inp.dataset.ticket),q=Number(inp.value)||0;count+=q;total+=q*(t?t.price:0)});
+    document.getElementById("evTotal").textContent=money(total);
+    const b=document.getElementById("goCheckout");b.disabled=count===0;
+    b.textContent=count?`Continuar (${count} ${count===1?"ingresso":"ingressos"})`:"Escolha um ingresso";
+  };
+  box.querySelectorAll(".stepper").forEach(s=>{
+    const inp=s.querySelector(".qty"),[minus,plus]=s.querySelectorAll("button"),max=Number(inp.max)||0;
+    minus.onclick=()=>{inp.value=Math.max(0,(Number(inp.value)||0)-1);recalc()};
+    plus.onclick=()=>{inp.value=Math.min(max,(Number(inp.value)||0)+1);recalc()};
+  });
+  document.getElementById("goCheckout").onclick=()=>checkout(e);
+}
+document.addEventListener("keydown",ev=>{if(ev.key==="Escape")closeModal()});
+
+function checkout(e){
+  if(!session||session.role!=="customer"){closeModal();pendingEvent=e.id;return showEntry("login","Entre ou crie sua conta para comprar seu ingresso.")}
+  const quantities=[...document.querySelectorAll(".qty")].map(input=>({ticketId:input.dataset.ticket,quantity:Number(input.value)||0})).filter(x=>x.quantity>0);
+  if(!quantities.length)return alert("Escolha pelo menos um ingresso.");
+  const subtotal=quantities.reduce((s,q)=>{const t=e.tickets.find(x=>x.id===q.ticketId);return s+(t?t.price*q.quantity:0)},0);
+  let applied=null;
+  openModal(`<h2>Dados do comprador</h2>
+    <p class="muted">Evento: ${esc(e.name)}</p>
+    <label>Nome completo</label><input id="buyerName" value="${esc(session.name||"")}" readonly>
+    <label>E-mail</label><input id="buyerEmail" type="email" value="${esc(session.email||"")}" readonly>
+    <label>Telefone</label><input id="buyerPhone" value="${esc(session.phone||"")}">
+    <label>CPF (opcional)</label><input id="buyerCpf" value="${esc(session.cpf||"")}">
+    <label>Cupom de desconto</label>
+    <div class="row" style="gap:8px"><input id="couponCode" placeholder="Digite o cupom" autocomplete="off" style="text-transform:uppercase"><button class="btn" type="button" id="applyCoupon">Aplicar</button></div>
+    <div id="couponMsg" style="margin-top:6px;font-size:14px"></div>
+    <div class="panel" style="margin-top:14px">
+      <div class="row"><span class="sp muted">Subtotal</span><b>${money(subtotal)}</b></div>
+      <div class="row" id="discRow" style="display:none"><span class="sp muted">Desconto</span><b class="ok" id="discVal"></b></div>
+      <div class="row"><span class="sp">Total</span><b id="finalTotal" style="font-size:22px">${money(subtotal)}</b></div>
+    </div>
+    <button class="cta" style="width:100%;margin-top:15px" id="createOrder">${subtotal===0?"Confirmar ingresso":"Gerar PIX"}</button>`);
+  const refresh=()=>{const d=applied?applied.discount:0,t=Math.max(0,subtotal-d);
+    document.getElementById("discRow").style.display=d?"flex":"none";
+    document.getElementById("discVal").textContent="− "+money(d);
+    document.getElementById("finalTotal").textContent=money(t);
+    document.getElementById("createOrder").textContent=t===0?"Confirmar ingresso":"Gerar PIX"};
+  document.getElementById("applyCoupon").onclick=async()=>{
+    const code=document.getElementById("couponCode").value.trim(),msg=document.getElementById("couponMsg");
+    if(!code){applied=null;msg.textContent="";return refresh()}
+    try{applied=await api("/api/coupons/validate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code,eventId:e.id,tickets:quantities})});msg.innerHTML=`<span class="ok">Cupom ${esc(applied.code)} aplicado.</span>`}
+    catch(err){applied=null;msg.innerHTML=`<span class="danger">${esc(err.message)}</span>`}
+    refresh();
+  };
+  document.getElementById("createOrder").onclick=async()=>{
+    try{
+      const order=await api("/api/orders",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({
+        eventId:e.id,
+        customer:{name:document.getElementById("buyerName").value.trim(),email:document.getElementById("buyerEmail").value.trim(),phone:document.getElementById("buyerPhone").value.trim(),cpf:document.getElementById("buyerCpf").value.trim()},
+        tickets:quantities,
+        couponCode:applied?applied.code:""
+      })});
+      if(order.status==="CONFIRMADO")showTicket(order.id);else showOrder(order);
+    }catch(err){alert(err.message)}
+  };
+}
+
+function showOrder(o){
+  const qr=o.pixQr?`<img class="qr" src="data:image/png;base64,${o.pixQr}" alt="QR Code PIX">`:`<div class="panel">QR Code indisponível. Use o Pix Copia e Cola.</div>`;
+  openModal(`<div style="text-align:center">
+    <span class="tag">PEDIDO ${esc(o.id)}</span>
+    <h2>PIX gerado</h2>
+    <p class="muted">Pague pelo QR Code ou use o Pix Copia e Cola. A confirmação é automática pelo Mercado Pago.${o.expiresAt?" Este PIX vale por 30 minutos.":""}</p>
+    ${qr}<h2>${money(o.total)}</h2><div class="copy">${esc(o.pixCopyPaste)}</div>
+    <p class="muted">Pagamento: <b id="payStatus">Aguardando</b></p>
+    <button class="btn" onclick="navigator.clipboard.writeText(${JSON.stringify(o.pixCopyPaste)}).then(()=>alert('PIX copia e cola copiado!'))">📋 Copiar PIX</button>
+    <button class="btn" onclick="checkOrder('${o.id}')">Consultar pedido</button>
+    <div id="autoStatus" class="muted" style="margin-top:12px">Aguardando confirmação automática…</div>
+  </div>`);
+  acompanhar(o.id);
+}
+let pollTimer=null;
+function acompanhar(id){
+  if(pollTimer)clearInterval(pollTimer);
+  pollTimer=setInterval(async()=>{try{const o=await api('/api/orders/'+id);const status=document.getElementById('payStatus'),info=document.getElementById('autoStatus');if(status)status.textContent=o.status==='CONFIRMADO'?'CONFIRMADO':'PENDENTE';if(info)info.textContent=o.status==='CONFIRMADO'?'Pagamento confirmado! Seu ingresso já está liberado.':'Aguardando confirmação automática…';if(o.status==='CONFIRMADO'){clearInterval(pollTimer);pollTimer=null;showTicket(id)}}catch(_){ }},5000);
+}
+async function checkOrder(id){
+  const o=await api('/api/orders/'+id);
+  if(o.status==='CONFIRMADO')return showTicket(id);
+  openModal(`<h2>Pedido ${esc(o.id)}</h2><div class="panel"><b>Aguardando pagamento</b><p class="muted">Assim que o Mercado Pago confirmar o pagamento, o PARTIU libera o ingresso automaticamente.</p></div><button class="btn" style="margin-top:12px" onclick="showOrder(${JSON.stringify(o)})">Voltar ao PIX</button>`);
+}
+async function showTicket(id){
+  const t=await api('/api/tickets/'+id),n=t.units.length;
+  const when=[t.date?new Date(t.date+"T12:00:00").toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"}):"",t.time].filter(Boolean).join(", ");
+  openModal(`<div style="text-align:center"><h2>Seus ingressos</h2><h3>${esc(t.eventName)}</h3>
+    ${when?`<p class="muted" style="text-transform:capitalize">${esc(when)}</p>`:""}${t.location?`<p class="muted">${esc(t.location)}</p>`:""}
+    <p>${esc(t.customer.name)}<br><span class="muted">Pedido ${esc(t.orderId)}</span></p>
+    ${t.units.map((u,i)=>`<div class="panel" style="margin:12px 0;${u.used?"opacity:.55":""}"><b>${esc(u.name)}</b>${n>1?`<span class="muted"> (${i+1} de ${n})</span>`:""}<br>${u.used?`<b class="danger">Já utilizado</b>`:`<b class="ok">Válido</b>`}${u.qr?`<img class="qr" src="${u.qr}" alt="QR de entrada">`:""}<div class="muted" style="font-size:12px;word-break:break-all">${esc(u.code||"")}</div></div>`).join("")}
+    ${n>1?`<p class="muted">Cada ingresso tem um QR Code próprio e vale uma entrada.</p>`:""}</div>`);
+}
+
+// ADMIN
+function adminShell(title,body){
+  app.innerHTML=`<div class="wrap"><div class="row"><h1>${title}</h1><div class="sp"></div><button class="btn" onclick="logout()">Sair</button></div>
+  <div class="admin"><aside class="panel side">
+    <button class="btn" onclick="adminDashboard()">📊 Dashboard</button>
+    <button class="btn" onclick="adminEvents()">🎟️ Eventos</button>
+    <button class="btn" onclick="adminOrganizers()">👤 Organizadores</button>
+    <button class="btn" onclick="adminOrders()">🧾 Compradores / Pedidos</button>
+    <button class="btn" onclick="adminCoupons()">🏷️ Cupons</button>
+    <button class="btn" onclick="adminCreateEvent()">➕ Criar evento</button>
+  </aside><section class="panel">${body}</section></div></div>`;
+}
+
+async function adminDashboard(){
+  const d=await api("/api/admin/dashboard");
+  adminShell("Painel ADM",`<div class="row"><div><h1 class="dashboard-title">Dashboard</h1><div class="subline">Visão geral da plataforma PARTIU</div></div></div>
+  <div class="four" style="margin-top:16px">
+    <div class="card stat-card"><div class="stat-icon">▣</div><div class="stat">${d.events}<small>Total de eventos</small></div></div>
+    <div class="card stat-card"><div class="stat-icon">▤</div><div class="stat">${d.confirmed}<small>Ingressos vendidos</small></div></div>
+    <div class="card stat-card"><div class="stat-icon">$</div><div class="stat">${money(d.revenue)}<small>Faturamento bruto</small></div></div>
+    <div class="card stat-card"><div class="stat-icon">◷</div><div class="stat">${d.pending}<small>Pagamentos pendentes</small></div></div>
+  </div>
+  <div class="panel" style="margin-top:15px"><div class="row"><div><h2 style="margin:0">Ações rápidas</h2><p class="muted">${d.pending} pedido(s) aguardando confirmação e ${d.confirmed} confirmado(s).</p></div><div class="sp"></div><button class="cta" onclick="adminCreateEvent()">+ Criar anúncio / evento</button><button class="btn" onclick="adminOrders()">Ver compradores</button></div></div>`);
+}
+
+async function adminEvents(){
+  const events=await api("/api/admin/events");
+  adminShell("Eventos",`<button class="cta" onclick="adminCreateEvent()">➕ Criar evento/anúncio</button>
+  <div class="grid" style="margin-top:15px">${events.map(e=>`<div class="card">${e.image?`<img src="${esc(e.image)}" alt="" onerror="imgFail(this)">`:`<div class="event-placeholder">PARTIU</div>`}<h3>${esc(e.name)}</h3>${e.image&&e.imageOk===false?`<p class="danger">A foto sumiu do servidor. Edite o evento e envie a foto de novo.</p>`:""}<p class="muted">${esc(e.date)} • ${esc(e.location)}</p><p>${e.tickets.map(t=>`${esc(t.name)}: ${money(t.price)} / estoque ${t.stock-t.sold}`).join("<br>")}</p><button class="btn" onclick="editEvent('${e.id}')">Editar</button> <button class="btn" onclick="showEventQR('${e.id}')">QR Code</button></div>`).join("")}</div>`);
+}
+
+async function adminOrganizers(){
+  const organizers=await api("/api/admin/organizers");
+  adminShell("Organizadores",`<button class="cta" onclick="createOrganizer()">➕ Cadastrar Organizador</button>
+  <div class="table"><table><tr><th>Nome</th><th>Usuário</th><th>Evento vinculado</th></tr>${organizers.map(o=>`<tr><td>${esc(o.name)}</td><td>${esc(o.username)}</td><td>${esc(o.eventName)}</td></tr>`).join("")}</table></div>`);
+}
+
+async function createOrganizer(){
+  const events=await api("/api/admin/events");
+  if(!events.length)return alert("Crie um evento antes de cadastrar o Organizador.");
+  openModal(`<h2>Cadastrar Organizador</h2>
+    <label>Nome</label><input id="orgName">
+    <label>Usuário</label><input id="orgUser">
+    <label>Senha</label><input id="orgPass" type="password">
+    <label>Qual o evento?</label><select id="orgEvent">${events.map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join("")}</select>
+    <button class="cta" style="width:100%;margin-top:15px" id="saveOrganizer">Criar acesso</button>`);
+  document.getElementById("saveOrganizer").onclick=async()=>{
+    try{
+      await api("/api/organizers",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:orgName.value.trim(),username:orgUser.value.trim(),password:orgPass.value,eventId:orgEvent.value})});
+      closeModal();adminOrganizers();alert("Organizador criado e vinculado ao evento.");
+    }catch(e){alert(e.message)}
+  };
+}
+
+function orderRow(o){
+  const acts=[];
+  if(o.status==="PENDENTE"||o.status==="EXPIRADO")acts.push(`<button class="btn" onclick="confirmPayment('${o.id}')">✓ Confirmar pagamento</button>`);
+  if(o.status==="PENDENTE"||o.status==="CONFIRMADO")acts.push(`<button class="btn" onclick="cancelOrder('${o.id}','${o.status}')">${o.status==="CONFIRMADO"?"Cancelar e reembolsar":"Cancelar"}</button>`);
+  const disc=o.discount?`<br><span class="muted">Cupom ${esc(o.couponCode)}: − ${money(o.discount)}</span>`:"";
+  return `<tr><td>${esc(o.id)}</td><td>${esc(o.customer.name)}<br><span class="muted">${esc(o.customer.email)}</span></td><td>${esc(o.eventName)}</td><td>${money(o.total)}${disc}</td><td>${esc(o.status)}${o.cancelReason?`<br><span class="muted">${esc(o.cancelReason)}</span>`:""}</td><td>${acts.join(" ")}</td></tr>`;
+}
+async function adminOrders(){
+  const [orders,events]=await Promise.all([api("/api/admin/orders"),api("/api/admin/events")]);
+  adminShell("Compradores e pedidos",`<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:12px"><select id="reportEvent" style="max-width:260px"><option value="">Todos os eventos</option>${events.map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join("")}</select><button class="btn" onclick="downloadReport('/api/admin/report.csv'+(reportEvent.value?'?eventId='+encodeURIComponent(reportEvent.value):''))">⬇ Baixar planilha de vendas</button></div>
+  <div class="table"><table>
+  <tr><th>Pedido</th><th>Cliente</th><th>Evento</th><th>Total</th><th>Status</th><th>Ação</th></tr>
+  ${orders.slice().reverse().map(orderRow).join("")}
+  </table></div>`);
+}
+async function downloadReport(url){
+  try{
+    const r=await fetch(url,{headers:authHeaders()});
+    if(!r.ok)throw new Error("Não foi possível gerar a planilha.");
+    const a=document.createElement("a");a.href=URL.createObjectURL(await r.blob());
+    a.download=`vendas-partiu-${new Date().toISOString().slice(0,10)}.csv`;a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+  }catch(e){alert(e.message)}
+}
+async function cancelOrder(id,status){
+  const text=status==="CONFIRMADO"?"Cancelar este pedido e REEMBOLSAR o comprador pelo Mercado Pago? O ingresso deixa de valer e o estoque volta.":"Cancelar este pedido? O estoque volta.";
+  if(!confirm(text))return;
+  const body={reason:prompt("Motivo (opcional):")||""};
+  for(;;){
+    try{await api(`/api/admin/orders/${id}/cancel`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});return adminOrders()}
+    catch(e){
+      if(e.message.startsWith("Já houve entrada")&&!body.force&&confirm(e.message)){body.force=true;continue}
+      if(e.message.startsWith("O Mercado Pago não fez o reembolso")&&!body.manual&&confirm(e.message+"\n\nSe você já devolveu o dinheiro por fora, marcar como reembolsado manualmente?")){body.manual=true;continue}
+      return alert(e.message);
+    }
+  }
+}
+async function adminCoupons(){
+  const [coupons,events]=await Promise.all([api("/api/admin/coupons"),api("/api/admin/events")]);
+  const evName=id=>id?(events.find(e=>e.id===id)?.name||"Evento removido"):"Todos os eventos";
+  adminShell("Cupons de desconto",`<div class="panel"><h3 style="margin-top:0">Novo cupom</h3>
+    <div class="two"><div><label>Código</label><input id="cpCode" placeholder="PARTIU10" style="text-transform:uppercase"></div><div><label>Tipo de desconto</label><select id="cpType"><option value="percent">Porcentagem (%)</option><option value="fixed">Valor fixo (R$)</option></select></div></div>
+    <div class="two"><div><label>Valor</label><input id="cpValue" type="number" min="1" step="0.01"></div><div><label>Limite de usos (0 = sem limite)</label><input id="cpMax" type="number" min="0" value="0"></div></div>
+    <div class="two"><div><label>Vale para</label><select id="cpEvent"><option value="">Todos os eventos</option>${events.map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join("")}</select></div><div><label>Validade (opcional)</label><input id="cpDate" type="date"></div></div>
+    <button class="cta" style="margin-top:14px" onclick="createCoupon()">Criar cupom</button></div>
+  <div class="table" style="margin-top:16px"><table><tr><th>Código</th><th>Desconto</th><th>Usos</th><th>Vale para</th><th>Validade</th><th>Status</th><th></th></tr>
+  ${coupons.length?coupons.map(c=>`<tr><td><b>${esc(c.code)}</b></td><td>${c.type==="percent"?c.value+"%":money(c.value)}</td><td>${c.used}${c.maxUses?" / "+c.maxUses:""}</td><td>${esc(evName(c.eventId))}</td><td>${c.expiresAt?new Date(c.expiresAt+"T12:00:00").toLocaleDateString("pt-BR"):"Sem validade"}</td><td>${c.active?"Ativo":"Desativado"}</td><td><button class="btn" onclick="toggleCoupon('${c.id}')">${c.active?"Desativar":"Ativar"}</button> <button class="btn" onclick="deleteCoupon('${c.id}')">Excluir</button></td></tr>`).join(""):`<tr><td colspan="7" class="muted">Nenhum cupom criado ainda.</td></tr>`}
+  </table></div>`);
+}
+async function createCoupon(){
+  try{
+    await api("/api/admin/coupons",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({code:cpCode.value,type:cpType.value,value:Number(cpValue.value),maxUses:Number(cpMax.value)||0,eventId:cpEvent.value,expiresAt:cpDate.value})});
+    adminCoupons();
+  }catch(e){alert(e.message)}
+}
+async function toggleCoupon(id){try{await api(`/api/admin/coupons/${id}/toggle`,{method:"POST"});adminCoupons()}catch(e){alert(e.message)}}
+async function deleteCoupon(id){if(!confirm("Excluir este cupom?"))return;try{await api(`/api/admin/coupons/${id}`,{method:"DELETE"});adminCoupons()}catch(e){alert(e.message)}}
+
+async function confirmPayment(id){
+  if(!confirm("Você confirma que recebeu o pagamento deste pedido?"))return;
+  try{await api("/api/admin/orders/"+id+"/confirm",{method:"POST"});adminOrders()}catch(e){alert(e.message)}
+}
+
+function adminCreateEvent(){showEventForm()}
+async function editEvent(id){showEventForm(await api("/api/events/"+id))}
+
+function ticketRow(t={}){
+  return `<div class="two ticket-row" style="margin-bottom:8px">
+    <input class="ticket-name" placeholder="Ex.: Pista" value="${esc(t.name||"")}" data-id="${esc(t.id||"")}">
+    <input class="ticket-price" type="number" step="0.01" placeholder="Preço" value="${t.price??""}">
+    <input class="ticket-stock" type="number" min="0" placeholder="Estoque" value="${t.stock??""}">
+  </div>`;
+}
+
+function showEventForm(event=null){
+  openModal(`<h2>${event?"Editar evento":"Criar evento/anúncio"}</h2>
+    <label>Nome do evento</label><input id="eventName" value="${esc(event?.name||"")}">
+    <label>Descrição</label><textarea id="eventDescription">${esc(event?.description||"")}</textarea>
+    <div class="two"><div><label>Data</label><input id="eventDate" type="date" value="${esc(event?.date||"")}"></div><div><label>Horário</label><input id="eventTime" type="time" value="${esc(event?.time||"")}"></div></div>
+    <label>Endereço / local da festa</label><input id="eventLocation" value="${esc(event?.location||"")}" placeholder="Rua, número, bairro e cidade">
+    <label>Instagram do evento</label><input id="eventInstagram" type="url" value="${esc(event?.instagramUrl||"")}" placeholder="https://instagram.com/seuevento">
+    <label>📸 Foto do flyer / evento</label><input id="eventImage" type="file" accept="image/png,image/jpeg,image/webp">
+    <h3>Ingressos — preço + estoque</h3>
+    <div id="ticketRows">${event?.tickets?.length?event.tickets.map(ticketRow).join(""):ticketRow()}</div>
+    <button class="btn" id="addTicket">+ Adicionar tipo de ingresso</button>
+    <button class="cta" style="width:100%;margin-top:15px" id="saveEvent">${event?"Salvar alterações":"Publicar evento"}</button>`);
+  document.getElementById("addTicket").onclick=()=>document.getElementById("ticketRows").insertAdjacentHTML("beforeend",ticketRow());
+  document.getElementById("saveEvent").onclick=()=>saveEvent(event?.id);
+}
+
+async function saveEvent(id){
+  const form=new FormData();
+  form.append("name",document.getElementById("eventName").value.trim());
+  form.append("description",document.getElementById("eventDescription").value);
+  form.append("date",document.getElementById("eventDate").value);
+  form.append("time",document.getElementById("eventTime").value);
+  form.append("location",document.getElementById("eventLocation").value.trim());
+  form.append("instagramUrl",document.getElementById("eventInstagram").value.trim());
+
+  const tickets=[...document.querySelectorAll(".ticket-row")].map(row=>({
+    id:row.querySelector(".ticket-name").dataset.id||undefined,
+    name:row.querySelector(".ticket-name").value.trim(),
+    price:Number(row.querySelector(".ticket-price").value)||0,
+    stock:Number(row.querySelector(".ticket-stock").value)||0
+  })).filter(t=>t.name);
+
+  form.append("ticketsJson",JSON.stringify(tickets));
+  const file=document.getElementById("eventImage").files[0];
+  if(file){const blob=await compressImage(file);form.append("image",blob,"foto.jpg")}
+
+  try{
+    await api(id?"/api/events/"+id:"/api/events",{method:id?"PUT":"POST",body:form});
+    closeModal();adminEvents();
+  }catch(e){alert(e.message)}
+}
+
+async function showEventQR(id){
+  try{
+    const data=await api(`/api/admin/events/${id}/qr`);
+    openModal(`<h2>QR Code do evento</h2><p class="muted">Esse código abre a página pública deste evento. Você pode baixar a imagem e colocar no flyer.</p><img class="qr" src="${data.qrCodeDataUrl}" alt="QR Code do evento"><div class="copy">${esc(data.url)}</div><button class="cta" style="width:100%;margin-top:12px" onclick="downloadEventQR('${id}')">Baixar QR Code</button>`);
+  }catch(e){alert(e.message)}
+}
+async function downloadEventQR(id){
+  try{const data=await api(`/api/admin/events/${id}/qr`);const a=document.createElement("a");a.href=data.qrCodeDataUrl;a.download=`partiu-qr-${id}.png`;a.click()}catch(e){alert(e.message)}
+}
+
+// ORGANIZADOR
+async function organizerDashboard(){
+  const d=await api("/api/organizer/report");
+  adminShellOrganizer(`Área do Organizador`,d);
+}
+
+function adminShellOrganizer(title,d){
+  const e=d.event;
+  app.innerHTML=`<div class="wrap"><div class="row"><h1>${title}</h1><div class="sp"></div><button class="btn" onclick="logout()">Sair</button></div>
+  <div class="panel row" style="gap:12px;flex-wrap:wrap"><span class="sp"><b>Evento vinculado:</b> ${esc(e?.name||"Nenhum")}</span><button class="btn" onclick="downloadReport('/api/organizer/report.csv')">⬇ Baixar planilha de vendas</button></div>
+  <div class="four" style="margin-top:15px"><div class="card"><div class="stat">${d.totals.orders}<small>Pedidos</small></div></div><div class="card"><div class="stat">${d.totals.confirmed}<small>Pagamentos confirmados</small></div></div><div class="card"><div class="stat">${money(d.totals.revenue)}<small>Vendas confirmadas</small></div></div><div class="card"><div class="stat">${d.totals.checkins||0}<small>Entradas validadas</small></div></div></div>
+  ${checkinPanel()}
+  <div class="panel" style="margin-top:15px"><h2>Relatório do seu evento</h2><div class="table"><table><tr><th>Pedido</th><th>Cliente</th><th>Total</th><th>Status</th></tr>${d.orders.map(o=>`<tr><td>${esc(o.id)}</td><td>${esc(o.customer.name)}</td><td>${money(o.total)}</td><td>${esc(o.status)}</td></tr>`).join("")}</table></div></div></div>`;
+}
+
+async function restoreSession(){
+  try{
+    const r=await fetch("/api/me");
+    if(r.ok){
+      session=await r.json();
+      localStorage.setItem("partiu_session",JSON.stringify(session));
+      refreshHeader();
+    } else {
+      session=null;
+      localStorage.removeItem("partiu_session");
+    }
+  }catch(_){
+    session=null;
+    localStorage.removeItem("partiu_session");
+  }
+  const eventId=new URLSearchParams(location.search).get("evento");
+  if(eventId){home();eventDetails(eventId)}else if(!session&&!guestMode())showEntry();else home();
+}
+restoreSession();
+</script>
+</body>
+</html>
