@@ -371,7 +371,7 @@ app.get("/api/events/:id", (req, res) => {
 });
 
 // ADM
-app.get("/api/admin/events", requireRole("admin"), (_, res) => res.json(db.events.map(e => ({
+app.get("/api/admin/events", requireRole("admin"), (_, res) => res.json(db.events.filter(e => e.active !== false).map(e => ({
   ...publicEvent(e),
   imageOk: !e.image || fs.existsSync(path.join(UPLOAD_DIR, path.basename(e.image)))
 }))));
