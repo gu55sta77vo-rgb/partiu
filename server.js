@@ -10,7 +10,7 @@ const path = require("path");
 const crypto = require("crypto");
 const nodemailer = require("nodemailer");
 const { Pool } = require("pg");
-const SUPABASE_URL = "https://kdqgrtxyvdblmhbzrxcyo.supabase.co";
+const SUPABASE_URL = "https://kdqrtxyvdblmhbzrxcyo.supabase.co";
 const SUPABASE_BUCKET = "partiu-fotos";
 const pool = process.env.DATABASE_URL ? new Pool({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: false }, max: 3 }) : null;
 
