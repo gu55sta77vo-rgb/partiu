@@ -6,17 +6,17 @@ const bcrypt = require("bcryptjs");
 const helmet = require("helmet");
 const rateLimit = require("express-rate-limit");
 const jwt = require("jsonwebtoken");
-const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 const nodemailer = require("nodemailer");
+const { Pool } = require("pg");
+const SUPABASE_URL = "https://kdqgrtxyvdblmhbzrxcyo.supabase.co";
+const SUPABASE_BUCKET = "partiu-fotos";
+const pool = process.env.DATABASE_URL ? new Pool({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: false }, max: 3 }) : null;
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
 const ROOT = __dirname;
-const DATA_DIR = process.env.DATA_DIR || path.join(ROOT, "data");
-const DATA_FILE = path.join(DATA_DIR, "data.json");
-const UPLOAD_DIR = path.join(DATA_DIR, "uploads");
 const PIX_KEY = process.env.PIX_KEY || '';
 const SESSION_SECRET = process.env.SESSION_SECRET || '';
 const ADMIN_USERNAME = process.env.ADMIN_USERNAME || '';
@@ -26,7 +26,6 @@ const MP_ACCESS_TOKEN = process.env.MP_ACCESS_TOKEN || "";
 const MP_WEBHOOK_SECRET = process.env.MP_WEBHOOK_SECRET || "";
 const PUBLIC_URL = (process.env.PUBLIC_URL || "").replace(/\/$/, "");
 
-fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 
 const DEFAULT_DB = {
   version: 2,
@@ -42,14 +41,10 @@ function makeId(prefix) {
   return `${prefix}-${crypto.randomBytes(6).toString("hex").toUpperCase()}`;
 }
 
-function loadDB() {
-  let data = null;
-  if (fs.existsSync(DATA_FILE)) {
-    try { data = JSON.parse(fs.readFileSync(DATA_FILE, "utf8")); } catch (_) {}
-  }
+function normalizeDB(data) {
   data = data || structuredClone(DEFAULT_DB);
   data.admin = data.admin || structuredClone(DEFAULT_DB.admin);
-  data.admin.username = ADMIN_USERNAME; // sempre vem da configuração
+  data.admin.username = ADMIN_USERNAME;
   data.events = Array.isArray(data.events) ? data.events : [];
   data.organizers = Array.isArray(data.organizers) ? data.organizers : [];
   data.orders = Array.isArray(data.orders) ? data.orders : [];
@@ -58,13 +53,11 @@ function loadDB() {
   data.coupons = Array.isArray(data.coupons) ? data.coupons : [];
   data.pixKey = data.pixKey || PIX_KEY;
 
-  // Migração segura: versões anteriores guardavam a senha em texto.
   if (!data.admin.passwordHash) {
     const old = data.admin.password;
     data.admin.passwordHash = bcrypt.hashSync(old || ADMIN_PASSWORD, 12);
     delete data.admin.password;
   }
-  // O acesso do ADM acompanha a configuração: se mudar o usuário/senha, vale no próximo início.
   if (!bcrypt.compareSync(ADMIN_PASSWORD, data.admin.passwordHash)) {
     data.admin.passwordHash = bcrypt.hashSync(ADMIN_PASSWORD, 12);
   }
@@ -74,21 +67,28 @@ function loadDB() {
       delete o.password;
     }
   }
-  saveDB(data);
   return data;
 }
 
 let db;
+let saveQueue = Promise.resolve();
+
 function saveDB(next = db) {
-  const tmp = DATA_FILE + ".tmp";
-  fs.mkdirSync(DATA_DIR, { recursive: true });
-  fs.writeFileSync(tmp, JSON.stringify(next, null, 2), "utf8");
-  fs.renameSync(tmp, DATA_FILE);
+  if (!pool) return Promise.reject(new Error("DATABASE_URL não configurada."));
+  const snapshot = JSON.stringify(next);
+  const operation = saveQueue.catch(() => {}).then(() => pool.query(
+    `INSERT INTO partiu_state (id, data, updated_at)
+     VALUES (1, $1::jsonb, NOW())
+     ON CONFLICT (id) DO UPDATE
+     SET data = EXCLUDED.data, updated_at = NOW()`,
+    [snapshot]
+  ));
+  saveQueue = operation;
+  return operation;
 }
-db = loadDB();
 
 // Dados demonstrativos opcionais: habilite somente em um serviço de prévia/homologação.
-if (process.env.DEMO_MODE === "true") {
+function seedDemoData() {
   let demoChanged = false;
   let demoEvent = db.events.find(e => e.id === "EVT-DEMO-PARTIU");
   if (!demoEvent) {
@@ -119,7 +119,7 @@ if (process.env.DEMO_MODE === "true") {
     db.coupons.push({ id: "CUP-DEMO-PARTIU", code: "PARTIUTESTE100", type: "percent", value: 100, maxUses: 100, used: 0, eventId: demoEvent.id, expiresAt: "", active: true, createdAt: new Date().toISOString() });
     demoChanged = true;
   }
-  if (demoChanged) saveDB();
+  return demoChanged;
 }
 
 app.set("trust proxy", 1);
@@ -152,13 +152,7 @@ const loginLimiter = rateLimit({
 app.use("/api/login", loginLimiter);
 app.use("/api/register", loginLimiter);
 
-const storage = multer.diskStorage({
-  destination: (_, __, cb) => cb(null, UPLOAD_DIR),
-  filename: (_, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase();
-    cb(null, `${Date.now()}-${crypto.randomBytes(8).toString("hex")}${ext}`);
-  }
-});
+const storage = multer.memoryStorage();
 const upload = multer({
   storage,
   limits: { fileSize: 8 * 1024 * 1024 },
@@ -167,6 +161,21 @@ const upload = multer({
     cb(ok ? null : new Error("A foto precisa ser JPG, PNG ou WEBP."), ok);
   }
 });
+
+async function uploadImageToSupabase(file) {
+  if (!file) return "";
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!key) throw new Error("Chave do Supabase não configurada.");
+  const ext = file.mimetype === "image/png" ? "png" : file.mimetype === "image/webp" ? "webp" : "jpg";
+  const name = Date.now() + "-" + crypto.randomBytes(8).toString("hex") + "." + ext;
+  const response = await fetch(SUPABASE_URL + "/storage/v1/object/" + SUPABASE_BUCKET + "/" + name, {
+    method: "POST",
+    headers: { apikey: key, Authorization: "Bearer " + key, "Content-Type": file.mimetype, "x-upsert": "true" },
+    body: file.buffer
+  });
+  if (!response.ok) throw new Error("Falha ao enviar foto ao Supabase: " + await response.text());
+  return SUPABASE_URL + "/storage/v1/object/public/" + SUPABASE_BUCKET + "/" + name;
+}
 
 function publicEvent(e) {
   return {
@@ -199,8 +208,13 @@ function requireRole(role) {
   };
 }
 
-app.get("/api/health", (_, res) => {
-  res.json({ ok: true, service: "PARTIU", database: "persistent-json" });
+app.get("/api/health", async (_, res) => {
+  try {
+    await pool.query("SELECT 1");
+    res.json({ ok: true, service: "PARTIU", database: "supabase-postgres" });
+  } catch (err) {
+    res.status(503).json({ ok: false, service: "PARTIU", database: "unavailable" });
+  }
 });
 
 app.get("/api/config", (_, res) => res.json({ pixKey: db.pixKey }));
@@ -292,7 +306,7 @@ app.post("/api/forgot-password", passwordResetLimiter, async (req, res) => {
         tokenHash,
         expiresAt: Date.now() + 30 * 60 * 1000
       });
-      saveDB();
+      await saveDB();
 
       const port = Number(process.env.SMTP_PORT || 465);
       const transporter = nodemailer.createTransport({
@@ -315,7 +329,7 @@ app.post("/api/forgot-password", passwordResetLimiter, async (req, res) => {
         });
       } catch (e) {
         db.passwordResets = db.passwordResets.filter(r => r.tokenHash !== tokenHash);
-        saveDB();
+        await saveDB();
         console.error("Falha no envio do e-mail de recuperação.");
         return res.status(503).json({ error: "Não foi possível enviar o e-mail." });
       }
@@ -347,7 +361,7 @@ app.post("/api/reset-password", passwordResetLimiter, async (req, res) => {
 
     customer.passwordHash = await bcrypt.hash(password, 12);
     db.passwordResets = db.passwordResets.filter(r => r.customerId !== customer.id);
-    saveDB();
+    await saveDB();
 
     res.json({ ok: true, message: "Senha alterada com sucesso." });
   } catch (e) {
@@ -356,11 +370,7 @@ app.post("/api/reset-password", passwordResetLimiter, async (req, res) => {
 });
 
 // Público
-app.use("/uploads", express.static(UPLOAD_DIR, {
-  maxAge: "7d",
-  immutable: true
-}));
-app.use("/uploads", (_, res) => res.status(404).end()); // foto que não existe: 404, não a página inicial
+ // foto que não existe: 404, não a página inicial
 app.get("/api/events", (_, res) => {
   res.json(db.events.filter(e => e.active !== false).map(publicEvent));
 });
@@ -373,7 +383,7 @@ app.get("/api/events/:id", (req, res) => {
 // ADM
 app.get("/api/admin/events", requireRole("admin"), (_, res) => res.json(db.events.filter(e => e.active !== false).map(e => ({
   ...publicEvent(e),
-  imageOk: !e.image || fs.existsSync(path.join(UPLOAD_DIR, path.basename(e.image)))
+  imageOk: Boolean(e.image)
 }))));
 
 app.get("/api/admin/events/:id/qr", requireRole("admin"), async (req, res) => {
@@ -385,15 +395,15 @@ app.get("/api/admin/events/:id/qr", requireRole("admin"), async (req, res) => {
   catch (_) { res.status(500).json({ error: "Não foi possível gerar o QR Code." }); }
 });
 
-app.delete("/api/admin/events/:id", requireRole("admin"), (req,res) => {
+app.delete("/api/admin/events/:id", requireRole("admin"), async (req,res) => {
   const event=db.events.find(e=>e.id===req.params.id);
   if(!event)return res.status(404).json({error:"Evento não encontrado."});
   event.active=false;
-  saveDB();
+  await saveDB();
   res.json({ok:true,message:"Evento removido da página pública."});
 });
 
-app.post("/api/events", requireRole("admin"), upload.single("image"), (req, res) => {
+app.post("/api/events", requireRole("admin"), upload.single("image"), async (req, res) => {
   let tickets = [];
   try { tickets = JSON.parse(req.body.ticketsJson || "[]"); } catch (_) {}
   tickets = tickets.filter(t => String(t.name || "").trim()).map(t => ({
@@ -401,30 +411,36 @@ app.post("/api/events", requireRole("admin"), upload.single("image"), (req, res)
     price: Math.max(0, Number(t.price) || 0),
     stock: Math.max(0, Number(t.stock) || 0), sold: 0
   }));
+
   if (!String(req.body.name || "").trim()) return res.status(400).json({ error: "Informe o nome do evento." });
   if (!tickets.length) return res.status(400).json({ error: "Cadastre pelo menos um ingresso." });
 
+  const imageUrl = req.file ? await uploadImageToSupabase(req.file) : "";
   const event = {
     id: makeId("EVT"), name: String(req.body.name).trim(),
     description: req.body.description || "", date: req.body.date || "",
-    time: req.body.time || "", location: req.body.location || "", instagramUrl: req.body.instagramUrl || "",
-    image: req.file ? `/uploads/${req.file.filename}` : "",
+    time: req.body.time || "", location: req.body.location || "",
+    instagramUrl: req.body.instagramUrl || "", image: imageUrl,
     active: true, tickets, createdAt: new Date().toISOString()
   };
-  db.events.push(event); saveDB();
+  db.events.push(event);
+  await saveDB();
   res.status(201).json(publicEvent(event));
 });
 
-app.put("/api/events/:id", requireRole("admin"), upload.single("image"), (req, res) => {
+app.put("/api/events/:id", requireRole("admin"), upload.single("image"), async (req, res) => {
   const event = db.events.find(e => e.id === req.params.id);
   if (!event) return res.status(404).json({ error: "Evento não encontrado." });
+
   event.name = String(req.body.name || event.name).trim();
   event.description = req.body.description ?? event.description;
   event.date = req.body.date ?? event.date;
   event.time = req.body.time ?? event.time;
   event.location = req.body.location ?? event.location;
   event.instagramUrl = req.body.instagramUrl ?? event.instagramUrl ?? "";
-  if (req.file) event.image = `/uploads/${req.file.filename}`;
+
+  if (req.file) event.image = await uploadImageToSupabase(req.file);
+
   if (req.body.ticketsJson) {
     let incoming = [];
     try { incoming = JSON.parse(req.body.ticketsJson); } catch (_) {}
@@ -438,7 +454,8 @@ app.put("/api/events/:id", requireRole("admin"), upload.single("image"), (req, r
       };
     });
   }
-  saveDB(); res.json(publicEvent(event));
+  await saveDB();
+  res.json(publicEvent(event));
 });
 
 app.get("/api/admin/organizers", requireRole("admin"), (_, res) => res.json(
@@ -456,7 +473,7 @@ app.post("/api/organizers", requireRole("admin"), async (req, res) => {
   if(!db.events.some(e=>e.id===eventId)) return res.status(400).json({error:"O evento escolhido não existe."});
   if(db.organizers.some(o=>o.username.toLowerCase()===username.toLowerCase())) return res.status(409).json({error:"Esse usuário já está cadastrado."});
   const organizer={id:makeId("ORG"),name,username,passwordHash:await bcrypt.hash(password,12),eventId};
-  db.organizers.push(organizer); saveDB();
+  db.organizers.push(organizer); await saveDB();
   res.status(201).json({id:organizer.id,name,username,eventId,eventName:db.events.find(e=>e.id===eventId)?.name||""});
 });
 
@@ -524,7 +541,7 @@ async function confirmFromMercadoPago(paymentId) {
     await mpRequest("POST", `/v1/payments/${encodeURIComponent(payment.id)}/refunds`, {}, { "X-Idempotency-Key": `late-${order.id}` });
     order.lateRefund = true;
     order.paymentId = String(payment.id);
-    saveDB();
+    await saveDB();
     return { ok: true, approved: true, ignored: true, refunded: true };
   }
   if (Math.abs(Number(payment.transaction_amount || 0) - Number(order.total || 0)) > 0.01) {
@@ -538,7 +555,7 @@ async function confirmFromMercadoPago(paymentId) {
     order.refundMode = "mercadopago";
     order.lateRefund = true;
     order.refundedAt = new Date().toISOString();
-    saveDB();
+    await saveDB();
     return { ok: true, approved: true, ignored: true, refunded: true };
   }
   if (order.status !== "CONFIRMADO") {
@@ -547,7 +564,7 @@ async function confirmFromMercadoPago(paymentId) {
     order.paymentStatus = payment.status;
     order.paymentId = String(payment.id);
     await issueTickets(order);
-    saveDB();
+    await saveDB();
   }
   return { ok: true, approved: true, orderId: order.id };
 }
@@ -628,11 +645,11 @@ app.post("/api/orders", async (req,res)=>{
       order.status="CONFIRMADO"; order.paymentStatus="free"; order.confirmedAt=new Date().toISOString(); order.expiresAt=null;
       await issueTickets(order);
     }
-    db.orders.push(order); saveDB();
+    db.orders.push(order); await saveDB();
     reservation=null;
     res.status(201).json(order);
   } catch(e) {
-    if(reservation){releaseOrder(reservation);saveDB();reservation=null;}
+    if(reservation){releaseOrder(reservation);await saveDB();reservation=null;}
     console.error("Criar pedido:", e);
     res.status(502).json({ error: e.message || "Não foi possível criar a cobrança PIX." });
   }
@@ -660,7 +677,7 @@ app.post("/api/admin/orders/:id/confirm",requireRole("admin"),async (req,res)=>{
   if(o.status!=="CONFIRMADO"){
     if(o.status==="EXPIRADO"&&!reserveOrder(o,false))return res.status(409).json({error:"O PIX expirou e os ingressos já foram vendidos para outra pessoa."});
     o.status="CONFIRMADO";o.confirmedAt=new Date().toISOString();o.paymentStatus="approved";
-    await issueTickets(o);saveDB();
+    await issueTickets(o);await saveDB();
   }
   res.json(o);
 });
@@ -686,27 +703,27 @@ app.post("/api/admin/orders/:id/cancel",requireRole("admin"),async (req,res)=>{
     }
     o.status="CANCELADO";
   }
-  o.cancelReason=reason;o.cancelledAt=new Date().toISOString();saveDB();res.json(o);
+  o.cancelReason=reason;o.cancelledAt=new Date().toISOString();await saveDB();res.json(o);
 });
 
 // ===== Cupons (ADM) =====
 app.get("/api/admin/coupons",requireRole("admin"),(_,res)=>res.json(db.coupons));
-app.post("/api/admin/coupons",requireRole("admin"),(req,res)=>{
+app.post("/api/admin/coupons",requireRole("admin"),async (req,res)=>{
   const b=req.body||{},code=String(b.code||"").trim().toUpperCase(),type=b.type==="fixed"?"fixed":"percent",value=Number(b.value);
   if(!/^[A-Z0-9_-]{3,20}$/.test(code))return res.status(400).json({error:"O código precisa ter de 3 a 20 letras ou números."});
   if(!(value>0)||(type==="percent"&&value>100))return res.status(400).json({error:type==="percent"?"O desconto deve ficar entre 1 e 100%.":"Informe um valor de desconto maior que zero."});
   if(db.coupons.some(c=>c.code===code))return res.status(409).json({error:"Já existe um cupom com esse código."});
   if(b.eventId&&!db.events.some(e=>e.id===b.eventId))return res.status(400).json({error:"Evento inválido."});
   const c={id:makeId("CUP"),code,type,value,maxUses:Math.max(0,Math.floor(Number(b.maxUses)||0)),used:0,eventId:b.eventId||"",expiresAt:/^\d{4}-\d{2}-\d{2}$/.test(b.expiresAt||"")?b.expiresAt:"",active:true,createdAt:new Date().toISOString()};
-  db.coupons.push(c);saveDB();res.status(201).json(c);
+  db.coupons.push(c);await saveDB();res.status(201).json(c);
 });
-app.post("/api/admin/coupons/:id/toggle",requireRole("admin"),(req,res)=>{
+app.post("/api/admin/coupons/:id/toggle",requireRole("admin"),async (req,res)=>{
   const c=db.coupons.find(x=>x.id===req.params.id);if(!c)return res.status(404).json({error:"Cupom não encontrado."});
-  c.active=!c.active;saveDB();res.json(c);
+  c.active=!c.active;await saveDB();res.json(c);
 });
-app.delete("/api/admin/coupons/:id",requireRole("admin"),(req,res)=>{
+app.delete("/api/admin/coupons/:id",requireRole("admin"),async (req,res)=>{
   const i=db.coupons.findIndex(x=>x.id===req.params.id);if(i<0)return res.status(404).json({error:"Cupom não encontrado."});
-  db.coupons.splice(i,1);saveDB();res.json({ok:true});
+  db.coupons.splice(i,1);await saveDB();res.json({ok:true});
 });
 
 // ===== Planilha de vendas (CSV, abre no Excel e no Google Planilhas) =====
@@ -809,7 +826,7 @@ app.post("/api/register",async(req,res)=>{
   if(password.length<6)return res.status(400).json({error:"A senha precisa ter pelo menos 6 caracteres."});
   if(email===String(db.admin.username).toLowerCase()||db.customers.some(c=>c.email===email))return res.status(409).json({error:"Esse e-mail já está cadastrado. Use a aba Entrar."});
   const c={id:makeId("CLI"),name,email,phone,cpf,passwordHash:await bcrypt.hash(password,12),createdAt:new Date().toISOString()};
-  db.customers.push(c);saveDB();
+  db.customers.push(c);await saveDB();
   const session={role:"customer",username:email,customerId:c.id,name};
   res.cookie("partiu_session",signSession(session),{httpOnly:true,sameSite:"lax",secure:IS_PROD,maxAge:12*60*60*1000,path:"/"});
   res.status(201).json(session);
@@ -823,7 +840,7 @@ app.get("/api/my/orders",requireRole("customer"),(req,res)=>{
 });
 
 // ===== Portaria: validar entrada pelo código do QR =====
-app.post("/api/organizer/checkin",requireRole("organizer"),(req,res)=>{
+app.post("/api/organizer/checkin",requireRole("organizer"),async (req,res)=>{
   const s=getSession(req),code=String(req.body.code||"").trim().toUpperCase();
   let order=null,unit=null;
   for(const o of db.orders){
@@ -836,28 +853,56 @@ app.post("/api/organizer/checkin",requireRole("organizer"),(req,res)=>{
   const when=d=>new Date(d).toLocaleString("pt-BR",{timeZone:"America/Belem"});
   if(unit){
     if(unit.usedAt)return res.status(409).json({error:`Este ingresso já foi usado em ${when(unit.usedAt)}.`});
-    unit.usedAt=new Date().toISOString();order.checkins=(order.checkins||0)+1;saveDB();
+    unit.usedAt=new Date().toISOString();order.checkins=(order.checkins||0)+1;await saveDB();
     return res.json({ok:true,customer:order.customer.name,used:order.units.filter(u=>u.usedAt).length,total:order.units.length,tickets:[unit.name]});
   }
   const total=order.tickets.reduce((n,l)=>n+l.quantity,0);order.checkins=order.checkins||0;
   if(order.checkins>=total)return res.status(409).json({error:`Ingresso já utilizado (${total} de ${total} entradas).`});
-  order.checkins+=1;order.lastCheckinAt=new Date().toISOString();saveDB();
+  order.checkins+=1;order.lastCheckinAt=new Date().toISOString();await saveDB();
   res.json({ok:true,customer:order.customer.name,used:order.checkins,total,tickets:order.tickets.map(l=>`${l.name} × ${l.quantity}`)});
 });
 
 // ===== PIX não pago expira e devolve o estoque =====
-function expirePending(){
+async function expirePending(){
   const now=Date.now();let changed=false;
   for(const o of db.orders){
     if(o.status!=="PENDENTE"||!o.expiresAt||Date.parse(o.expiresAt)+2*60000>now)continue;
     releaseOrder(o);o.status="EXPIRADO";changed=true;
   }
-  if(changed)saveDB();
+  if(changed) await saveDB();
 }
-setInterval(expirePending,60000);
-
 app.use((err,req,res,next)=>res.status(400).json({error:err.code==="LIMIT_FILE_SIZE"?"A foto é muito grande (máximo 8 MB).":(err.message||"Erro no servidor.")}));
 app.use(express.static(path.join(ROOT,"public"),{maxAge:IS_PROD?"1h":0}));
 app.get("*",(_,res)=>res.sendFile(path.join(ROOT,"public","index.html")));
 
-app.listen(PORT,"0.0.0.0",()=>console.log(`PARTIU online na porta ${PORT}. Dados e fotos em: ${DATA_DIR}`));
+async function startServer() {
+  if (!process.env.DATABASE_URL || !pool) {
+    throw new Error("DATABASE_URL não configurada. O PARTIU não iniciará sem o banco de dados.");
+  }
+
+  await pool.query("SELECT 1");
+  const result = await pool.query("SELECT data FROM partiu_state WHERE id = 1");
+
+  if (result.rows.length) {
+    db = normalizeDB(result.rows[0].data);
+  } else {
+    db = normalizeDB(structuredClone(DEFAULT_DB));
+    await saveDB(db);
+  }
+
+  if (process.env.DEMO_MODE === "true" && seedDemoData()) {
+    await saveDB();
+  }
+
+  await expirePending();
+  setInterval(() => {
+    expirePending().catch(err => console.error("Falha ao expirar pedidos:", err.message));
+  }, 60000);
+
+  app.listen(PORT,"0.0.0.0",()=>console.log("PARTIU online na porta " + PORT + ". Banco: Supabase PostgreSQL."));
+}
+
+startServer().catch(err => {
+  console.error("Falha ao iniciar PARTIU com Supabase:", err);
+  process.exit(1);
+});
