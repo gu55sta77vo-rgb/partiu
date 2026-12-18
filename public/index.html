@@ -104,6 +104,20 @@ mask:radial-gradient(circle 12px at 0 calc(100% - var(--stub)),#0000 97%,#000) l
 @keyframes splashfill{to{width:100%}}
 @media(max-width:800px){.logo-wrap img{height:46px}.login-logo{width:min(100%,280px)}}
 @media(prefers-reduced-motion:reduce){#splash .bar i{width:100%}}
+
+/* ===== BANNER PARA ORGANIZADORES PARTIU ===== */
+.organizer-banner{display:grid;grid-template-columns:220px 1fr auto;align-items:center;gap:28px;margin:28px 0;padding:28px 32px;border:1px solid #354b91;border-radius:20px;background:linear-gradient(110deg,#07111f,#080d20 65%,#071729);box-shadow:0 12px 35px #0005;position:relative;overflow:hidden}
+.organizer-brand{display:flex;align-items:center;justify-content:center;padding-right:26px;border-right:1px solid #354b91}
+.organizer-brand img{display:block;width:100%;max-width:175px;height:auto;object-fit:contain}
+.organizer-copy{min-width:0}
+.organizer-label{display:inline-block;margin-bottom:10px;padding:5px 13px;border:1px solid #8a35e9;border-radius:30px;color:#cda6ff;font-size:11px;font-weight:800;letter-spacing:2px}
+.organizer-copy h2{margin:0 0 9px;font-size:clamp(23px,3vw,36px);line-height:1.12;color:#f7f9ff}
+.organizer-copy h2 span{background:linear-gradient(90deg,#c026f5,#168bff,#20c9e8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.organizer-copy p{margin:0;color:#aab8d0;font-size:15px;line-height:1.5}
+.organizer-action{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:15px 20px;border:0;border-radius:40px;background:linear-gradient(100deg,#a000f5,#176dff,#08bfe5);color:#fff;text-decoration:none;font-weight:800;font-size:14px;white-space:nowrap;box-shadow:0 7px 22px #4025d944;transition:filter .2s,transform .2s}
+.organizer-action:hover{filter:brightness(1.12);transform:translateY(-2px)}
+@media(max-width:850px){.organizer-banner{grid-template-columns:1fr;gap:17px;padding:23px;text-align:center}.organizer-brand{border-right:0;border-bottom:1px solid #354b91;padding:0 0 16px}.organizer-brand img{max-width:115px}.organizer-action{justify-self:center;white-space:normal}.organizer-copy h2{font-size:27px}}
+
 </style>
 </head>
 <body>
@@ -418,6 +432,19 @@ async function home(){
         ${events.length?`<div class="search"><input id="eventSearch" type="search" placeholder="Buscar evento ou local" autocomplete="off" aria-label="Buscar evento ou local"></div>`:""}
       </div>
       ${heroRight}
+    </section>
+    <section class="organizer-banner" aria-label="Divulgue seu evento no PARTIU">
+      <div class="organizer-brand">
+        <img src="/img/logo-partiu-sm.png" alt="PARTIU">
+      </div>
+      <div class="organizer-copy">
+        <span class="organizer-label">PARA ORGANIZADORES</span>
+        <h2>Seu evento merece <span>ser visto!</span></h2>
+        <p>Divulgue seu evento no PARTIU e alcance quem está procurando o que fazer.</p>
+      </div>
+      <a class="organizer-action" href="https://wa.me/5591989935507?text=Ol%C3%A1%21%20Quero%20divulgar%20meu%20evento%20no%20PARTIU.%20Como%20fa%C3%A7o%20para%20anunciar%3F" target="_blank" rel="noopener noreferrer">
+        Quero divulgar meu evento <span aria-hidden="true">→</span>
+      </a>
     </section>
     <section id="events">
       <div class="list-head"><h2>Eventos</h2><span class="muted" id="eventCount"></span></div>
